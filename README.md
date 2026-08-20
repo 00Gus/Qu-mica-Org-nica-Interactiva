@@ -38,7 +38,7 @@ Aplicación web para estudiar química orgánica: dibuja estructuras moleculares
 ### Estructura del proyecto
 
 ```
-ANNAIS/
+A/
 ├── index.html
 ├── css/
 │   └── styles.css
