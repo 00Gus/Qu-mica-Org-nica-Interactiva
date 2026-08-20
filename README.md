@@ -1,4 +1,4 @@
-# ANNAIS — Química Orgánica Interactiva
+# Química Orgánica Interactiva
 
 Aplicación web para estudiar química orgánica: dibuja estructuras moleculares y recibe retroalimentación pedagógica instantánea.
 
