@@ -138,5 +138,33 @@ const QUIZ_QUESTIONS = [
     options: ["Triptófano", "Serotonina", "Escatol", "Furfuril Tiol"],
     correctAnswer: 2,
     explanation: "El escatol (derivado del metabolismo del triptófano en el intestino) es clave tanto en olores fétidos como en alta perfumería."
+  },
+  {
+    id: "q21",
+    question: "¿Qué enzima del ciclo de Krebs es la única ubicada en la membrana interna mitocondrial (formando parte del Complejo II)?",
+    options: ["Citrato sintasa", "Isocitrato deshidrogenasa", "Succinato deshidrogenasa", "Malato deshidrogenasa"],
+    correctAnswer: 2,
+    explanation: "La succinato deshidrogenasa oxida succinato a fumarato reduciendo FAD a FADH₂ y transfiere los electrones directamente a la Coenzima Q."
+  },
+  {
+    id: "q22",
+    question: "¿Qué efecto produce el 2,4-dinitrofenol (DNP) o la termogenina (UCP1) en la fosforilación oxidativa?",
+    options: ["Bloquea el Complejo IV deteniendo el consumo de O₂", "Desacopla el gradiente de H⁺, continúa el flujo de e⁻ y genera calor sin ATP", "Inhibe el canal F₀ de la ATP sintasa acumulando protones", "Detiene el ciclo de Krebs en la aconitasa"],
+    correctAnswer: 1,
+    explanation: "Los desacoplantes disipan el gradiente electroquímico de protones permitiendo que regresen a la matriz sin sintetizar ATP, liberando la energía como calor."
+  },
+  {
+    id: "q23",
+    question: "¿Cuál de los siguientes disacáridos NO es un azúcar reductor porque ambos carbonos anoméricos están unidos entre sí?",
+    options: ["Lactosa", "Maltosa", "Celobiosa", "Sacarosa"],
+    correctAnswer: 3,
+    explanation: "La sacarosa une el C1 de la α-D-glucosa con el C2 de la β-D-fructosa, sin dejar ningún OH hemiacetálico libre."
+  },
+  {
+    id: "q24",
+    question: "¿Qué enzima presente en las lágrimas degrada el peptidoglicano de la pared celular bacteriana?",
+    options: ["Amilasa", "Celulasa", "Lisozima", "Sacarasa"],
+    correctAnswer: 2,
+    explanation: "La lisozima hidroliza los enlaces β(1→4) entre N-acetilglucosamina y ácido N-acetilmurámico del peptidoglicano."
   }
 ];

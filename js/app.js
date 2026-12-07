@@ -287,7 +287,7 @@
 
   function switchView(view) {
     // Ocultar todas las vistas
-    ['viewPractice', 'viewCatalog', 'viewTheory', 'viewQuiz'].forEach(v => {
+    ['viewPractice', 'viewCatalog', 'viewTheory', 'viewQuiz', 'viewBiochem'].forEach(v => {
       const el = $(v);
       if (el) {
         el.classList.remove('active');
@@ -295,7 +295,7 @@
       }
     });
     // Limpiar tabs
-    ['tabPractice', 'tabCatalog', 'tabTheory', 'tabQuiz'].forEach(t => {
+    ['tabPractice', 'tabCatalog', 'tabTheory', 'tabQuiz', 'tabBiochem'].forEach(t => {
       const el = $(t);
       if (el) {
         el.classList.remove('active');
@@ -325,6 +325,14 @@
       $('tabQuiz').setAttribute('aria-selected', 'true');
       if (window.QuizzApp && window.QuizzApp.questions.length === 0) {
         window.QuizzApp.start();
+      }
+    } else if (view === 'biochem') {
+      $('viewBiochem').classList.add('active');
+      $('viewBiochem').hidden = false;
+      $('tabBiochem').classList.add('active');
+      $('tabBiochem').setAttribute('aria-selected', 'true');
+      if (window.BiochemUI) {
+        window.BiochemUI.init();
       }
     }
   }
@@ -565,6 +573,9 @@
     $('tabCatalog').addEventListener('click', () => switchView('catalog'));
     $('tabTheory').addEventListener('click', () => switchView('theory'));
     $('tabQuiz').addEventListener('click', () => switchView('quiz'));
+    if ($('tabBiochem')) {
+      $('tabBiochem').addEventListener('click', () => switchView('biochem'));
+    }
     $('openSidebar').addEventListener('click', openSidebar);
     $('closeSidebar').addEventListener('click', closeSidebar);
     $('sidebarOverlay').addEventListener('click', closeSidebar);

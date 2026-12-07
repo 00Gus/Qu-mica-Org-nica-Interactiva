@@ -3,18 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Práctica interactiva de química orgánica — dibuja estructuras y recibe retroalimentación">
   <meta name="theme-color" content="#0f2b3d">
   <title>Química Orgánica Interactiva</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=22">
+  <link rel="stylesheet" href="css/styles.css?v=25">
+  <link rel="stylesheet" href="css/biochem.css?v=25">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="assets/icon.svg">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -64,6 +60,10 @@
       <button class="tab-btn" role="tab" aria-selected="false" data-view="quiz" id="tabQuiz">
         <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/></svg>
         Quizz
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-view="biochem" id="tabBiochem">
+        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg>
+        Bioquímica
       </button>
     </nav>
 
@@ -215,6 +215,11 @@
       </div>
     </main>
 
+    <!-- VISTA: BIOQUÍMICA -->
+    <main class="view view-biochem" id="viewBiochem" hidden>
+      <div id="biochemRoot"></div>
+    </main>
+
     <footer class="app-footer">
       <p>Química Orgánica Interactiva · Estudio de Química Orgánica · <a href="https://github.com" target="_blank" rel="noopener">GitHub Pages</a></p>
     </footer>
@@ -229,12 +234,15 @@
   </div>
 
   <script src="js/openchemlib.bundle.js?v=9"></script>
-  <script src="js/problems.js?v=22"></script>
+  <script src="js/learning_engine.js?v=23"></script>
+  <script src="js/biochem_data.js?v=25"></script>
+  <script src="js/biochem_ui.js?v=25"></script>
+  <script src="js/problems.js?v=23"></script>
   <script src="js/theory.js?v=11"></script>
   <script src="js/validator.js?v=9"></script>
-  <script src="js/quiz_data.js?v=9"></script>
+  <script src="js/quiz_data.js?v=23"></script>
   <script src="js/quiz.js?v=9"></script>
-  <script src="js/app.js?v=22"></script>
+  <script src="js/app.js?v=23"></script>
   <!-- JSME debe cargarse DESPUÉS de app.js (define jsmeOnLoad) -->
   <script type="text/javascript" src="https://jsme-editor.github.io/dist/jsme/jsme.nocache.js"></script>
 </body>

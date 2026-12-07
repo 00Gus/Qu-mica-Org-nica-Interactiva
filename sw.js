@@ -1,9 +1,13 @@
-const CACHE_NAME = 'organicca-cache-v22';
+const CACHE_NAME = 'organicca-cache-v25';
 const ASSETS = [
   './',
   './index.html',
   './css/styles.css',
+  './css/biochem.css',
   './js/openchemlib.bundle.js',
+  './js/learning_engine.js',
+  './js/biochem_data.js',
+  './js/biochem_ui.js',
   './js/problems.js',
   './js/theory.js',
   './js/validator.js',
@@ -19,7 +23,6 @@ self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => cache.addAll(ASSETS))
-      .then(() => self.skipWaiting())
   );
 });
 
@@ -37,7 +40,7 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   event.respondWith(
-    caches.match(event.request)
+    caches.match(event.request, { ignoreSearch: true })
       .then(response => {
         // Return cache or fetch from network
         return response || fetch(event.request).catch(() => {

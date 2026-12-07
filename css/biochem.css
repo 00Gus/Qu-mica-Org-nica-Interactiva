@@ -1,0 +1,593 @@
+/* ─── Módulo de Bioquímica QFB (Krebs, CTE/Fosforilación y Carbohidratos) ─── */
+
+.view-biochem {
+  flex: 1;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 1.25rem 1rem calc(3rem + env(safe-area-inset-bottom, 0px));
+}
+
+.view-biochem[hidden] {
+  display: none;
+}
+
+.biochem-subnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  background: var(--bg-surface);
+  padding: 0.5rem;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.biochem-subbtn {
+  flex: 1 1 160px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.biochem-subbtn:hover {
+  color: var(--text-inverse);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.biochem-subbtn.active {
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(14, 165, 233, 0.3);
+}
+
+.biochem-badge-count {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  font-size: 0.72rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+}
+
+.biochem-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border);
+  margin-bottom: 1rem;
+}
+
+.biochem-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.biochem-card-header h2 {
+  font-size: 1.2rem;
+  color: var(--text-primary);
+}
+
+.biochem-precursor {
+  background: #f0f9ff;
+  border-left: 4px solid var(--accent);
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  color: #0c4a6e;
+  margin-bottom: 1rem;
+}
+
+.biochem-grid-2 {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .biochem-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.svg-stage {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.75rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow-x: auto;
+}
+
+.svg-stage svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.krebs-node {
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.krebs-node:hover circle,
+.krebs-node:hover rect {
+  stroke: var(--accent-dark);
+  stroke-width: 2.5;
+}
+
+.krebs-node.active rect {
+  fill: #0ea5e9;
+  stroke: #0369a1;
+  stroke-width: 2.5;
+}
+
+.krebs-node.active text {
+  fill: #ffffff;
+}
+
+.step-detail-box {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+}
+
+.step-detail-box h3 {
+  font-size: 1.05rem;
+  margin-bottom: 0.5rem;
+  color: var(--text-primary);
+}
+
+.detail-kv {
+  display: grid;
+  gap: 0.45rem;
+  font-size: 0.88rem;
+  margin: 0.75rem 0;
+}
+
+.detail-kv div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px dashed var(--border);
+}
+
+.detail-kv span:first-child {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.detail-kv span:last-child {
+  text-align: right;
+  color: var(--text-primary);
+}
+
+.balance-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.balance-chip {
+  background: #ecfeff;
+  border: 1px solid #a5f3fc;
+  color: #155e75;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+
+.mode-pills {
+  display: inline-flex;
+  background: var(--bg-muted);
+  padding: 0.25rem;
+  border-radius: var(--radius-sm);
+  gap: 0.25rem;
+}
+
+.mode-pill {
+  border: none;
+  background: transparent;
+  padding: 0.4rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.mode-pill.active {
+  background: #ffffff;
+  color: var(--accent-dark);
+  box-shadow: var(--shadow-sm);
+}
+
+/* CTE Status Grid */
+.etc-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.etc-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.etc-metric-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.7rem 0.85rem;
+}
+
+.etc-metric-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+  font-weight: 700;
+}
+
+.etc-metric-value {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-top: 0.25rem;
+}
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.etc-table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  margin-top: 0.75rem;
+}
+
+.etc-table th,
+.etc-table td {
+  padding: 0.55rem 0.65rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.etc-table th {
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+  font-weight: 700;
+}
+
+/* Carbohidratos */
+.carbs-chip-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.carbs-chip {
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.carbs-chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.tag-pill {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.tag-yes {
+  background: var(--success-bg);
+  color: #065f46;
+  border: 1px solid var(--success-border);
+}
+
+.tag-no {
+  background: var(--error-bg);
+  color: #991b1b;
+  border: 1px solid var(--error-border);
+}
+
+.carbs-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.85rem;
+  margin-top: 0.75rem;
+}
+
+.carbs-mini-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.9rem;
+}
+
+.carbs-mini-card h4 {
+  font-size: 0.98rem;
+  margin-bottom: 0.35rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.carbs-mini-card p {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  margin-top: 0.3rem;
+}
+
+/* SM-2 Repaso Inteligente */
+.sm2-stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.sm2-stat-box {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 0.9rem;
+  text-align: center;
+}
+
+.sm2-stat-num {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--accent-dark);
+  font-family: var(--font-mono);
+}
+
+.sm2-stat-lbl {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.sm2-question-box {
+  background: #ffffff;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+}
+
+.sm2-options {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 1rem;
+}
+
+.sm2-opt-btn {
+  text-align: left;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: #f8fafc;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.sm2-opt-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: #f0f9ff;
+}
+
+.sm2-opt-btn.correct {
+  background: var(--success-bg);
+  border-color: var(--success);
+  color: #065f46;
+  font-weight: 600;
+}
+
+.sm2-opt-btn.incorrect {
+  background: var(--error-bg);
+  border-color: var(--error);
+  color: #991b1b;
+}
+
+.confusable-box {
+  margin-top: 1rem;
+  background: var(--warning-bg);
+  border: 1px solid #fcd34d;
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+}
+
+.confusable-box h4 {
+  color: #92400e;
+  font-size: 0.92rem;
+  margin-bottom: 0.6rem;
+}
+
+.confusable-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .confusable-cols {
+    grid-template-columns: 1fr;
+  }
+}
+
+.confusable-col {
+  background: #ffffff;
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.8rem;
+  font-size: 0.82rem;
+}
+
+.confusable-col strong {
+  display: block;
+  margin-bottom: 0.3rem;
+  color: var(--text-primary);
+}
+
+.confusable-col ul {
+  padding-left: 1.1rem;
+  color: var(--text-secondary);
+}
+
+.metacog-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+  align-items: center;
+}
+
+.metacog-btn {
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.metacog-btn.hard { border-color: #f59e0b; color: #b45309; }
+.metacog-btn.good { border-color: #0ea5e9; color: #0369a1; }
+.metacog-btn.easy { border-color: #10b981; color: #047857; }
+
+/* ─── Optimización Móvil y PWA Standalone ─── */
+@media (max-width: 640px) {
+  .view-tabs {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    justify-content: flex-start;
+    padding-inline: 0.5rem;
+  }
+
+  .view-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .view-tabs .tab-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    min-height: 44px;
+  }
+
+  .view-biochem {
+    padding: 0.85rem 0.65rem calc(2.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .biochem-subnav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem;
+    padding: 0.4rem;
+  }
+
+  .biochem-subbtn {
+    min-height: 44px;
+    padding: 0.5rem 0.55rem;
+    font-size: 0.8rem;
+    text-align: center;
+    line-height: 1.25;
+  }
+
+  .biochem-card {
+    padding: 0.95rem 0.85rem;
+    border-radius: var(--radius-md);
+  }
+
+  .biochem-card-header h2 {
+    font-size: 1.05rem;
+  }
+
+  .mode-pills {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .mode-pill {
+    flex: 1 1 auto;
+    min-height: 38px;
+    text-align: center;
+  }
+
+  .etc-controls .select-input {
+    max-width: 100% !important;
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .detail-kv div {
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .detail-kv span:last-child {
+    text-align: left;
+  }
+
+  .carbs-chip,
+  .sm2-opt-btn,
+  .metacog-btn {
+    min-height: 44px;
+  }
+
+  .carbs-cards-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sm2-stats-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

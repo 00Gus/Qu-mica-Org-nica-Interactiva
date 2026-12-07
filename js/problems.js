@@ -68,6 +68,12 @@ const CATEGORIES = {
     name: 'Examen Final (Avanzado)',
     description: 'Retos de nivel universitario con renderizado de reactivos y reacciones en varios pasos.',
     color: '#0f172a'
+  },
+  bioquimica: {
+    id: 'bioquimica',
+    name: 'Bioquímica (Krebs y Carbohidratos)',
+    description: 'Metabolitos del ciclo de Krebs, monosacáridos básicos y biomoléculas clave de QFB.',
+    color: '#10b981'
   }
 };
 
@@ -1739,6 +1745,128 @@ const PROBLEMS = [
     ],
     explanation: 'El ácido nitroso (formado por NaNO2 + HCl) diazotiza a la amina formando cloruro de bencenodiazonio. En presencia de sales cuprosas (CuCl), un radical Cl sustituye al grupo diazonio perdiendo gas nitrógeno (Sandmeyer).',
     hints: ['Sustituye todo el grupo amino (-NH₂) por un átomo de Cloro.']
+  },
+
+  // ─── BIOQUÍMICA QFB (Ciclo de Krebs y Carbohidratos) ───
+  {
+    id: 'bioq-piruvato',
+    category: 'bioquimica',
+    type: 'identify',
+    title: 'Ácido Pirúvico (Piruvato)',
+    prompt: 'Dibuja la estructura del ácido pirúvico (α-cetoácido de 3 carbonos que alimenta al ciclo de Krebs).',
+    context: 'Producto final de la glucólisis. En la matriz mitocondrial, el complejo piruvato deshidrogenasa lo descarboxila oxidativamente a Acetil-CoA + NADH + CO₂.',
+    smiles: 'CC(=O)C(=O)O',
+    acceptedSmiles: ['CC(=O)C(=O)O', 'CC(=O)C(=O)[O-]'],
+    commonMistakes: [
+      { smiles: 'CCC(=O)O', reason: 'Ese es ácido propiónico; te falta el grupo cetona (C=O) en el carbono 2 (α).' }
+    ],
+    explanation: 'El ácido pirúvico (CH₃–CO–COOH) es un α-cetoácido de 3 carbonos central en el metabolismo energético.',
+    hints: ['Cadena de 3 carbonos: un metilo, una cetona en C2 y un ácido carboxílico en C1.']
+  },
+  {
+    id: 'bioq-oxaloacetato',
+    category: 'bioquimica',
+    type: 'identify',
+    title: 'Ácido Oxaloacético (Oxaloacetato)',
+    prompt: 'Dibuja la estructura del ácido oxaloacético (aceptor de 4C del Acetil-CoA en el ciclo de Krebs).',
+    context: 'Se condensa con Acetil-CoA mediante la citrato sintasa para iniciar el ciclo de Krebs y se regenera al final a partir de L-malato.',
+    smiles: 'O=C(CC(=O)O)C(=O)O',
+    acceptedSmiles: ['O=C(CC(=O)O)C(=O)O', 'O=C(CC(=O)[O-])C(=O)[O-]'],
+    commonMistakes: [
+      { smiles: 'O=C(O)CCC(=O)O', reason: 'Ese es ácido succínico; falta el grupo cetona (C=O) en el carbono 2.' }
+    ],
+    explanation: 'El oxaloacetato es un ácido dicarboxílico de 4 carbonos con un grupo cetona en C2 (HOOC–CO–CH₂–COOH).',
+    hints: ['Es un diácido de 4 carbonos con un carbonilo (C=O) en uno de los carbonos internos.']
+  },
+  {
+    id: 'bioq-succinato',
+    category: 'bioquimica',
+    type: 'identify',
+    title: 'Ácido Succínico (Succinato)',
+    prompt: 'Dibuja el ácido succínico (sustrato del Complejo II / succinato deshidrogenasa).',
+    context: 'Se forma a partir de succinil-CoA generando GTP y luego se oxida a fumarato produciendo FADH₂.',
+    smiles: 'O=C(O)CCC(=O)O',
+    acceptedSmiles: ['O=C(O)CCC(=O)O', 'O=C([O-])CCC(=O)[O-]'],
+    commonMistakes: [
+      { smiles: 'O=C(O)/C=C/C(=O)O', reason: 'Ese es ácido fumárico (ya tiene el doble enlace). El succinato es saturado (–CH₂–CH₂–).' }
+    ],
+    explanation: 'El succinato (HOOC–CH₂–CH₂–COOH) es un ácido dicarboxílico saturado de 4 carbonos.',
+    hints: ['Cadena lineal de 4 carbonos con grupos carboxilo (–COOH) en ambos extremos.']
+  },
+  {
+    id: 'bioq-fumarato',
+    category: 'bioquimica',
+    type: 'identify',
+    title: 'Ácido Fumárico (Fumarato)',
+    prompt: 'Dibuja el ácido fumárico (isómero trans producido por el Complejo II).',
+    context: 'Producto de la oxidación del succinato por la succinato deshidrogenasa; luego la fumarasa lo hidrata a L-malato.',
+    smiles: 'O=C(O)/C=C/C(=O)O',
+    acceptedSmiles: ['O=C(O)/C=C/C(=O)O', 'O=C(O)C=CC(=O)O', 'O=C([O-])/C=C/C(=O)[O-]'],
+    commonMistakes: [
+      { smiles: 'O=C(O)CCC(=O)O', reason: 'Ese es succinato; te falta el doble enlace entre C2 y C3.' }
+    ],
+    explanation: 'El fumarato es el ácido trans-butenodioico (HOOC–CH=CH–COOH).',
+    hints: ['Igual que el succinato (4C, dos –COOH en los extremos), pero con un doble enlace en el centro.']
+  },
+  {
+    id: 'bioq-malato',
+    category: 'bioquimica',
+    type: 'identify',
+    title: 'Ácido Málico (Malato)',
+    prompt: 'Dibuja la estructura del ácido málico (intermediario previo al oxaloacetato).',
+    context: 'Se forma por hidratación del fumarato (fumarasa) y se oxida por la malato deshidrogenasa generando el último NADH del ciclo.',
+    smiles: 'O=C(O)CC(O)C(=O)O',
+    acceptedSmiles: ['O=C(O)CC(O)C(=O)O', 'O=C([O-])CC(O)C(=O)[O-]'],
+    commonMistakes: [
+      { smiles: 'O=C(O)CCC(=O)O', reason: 'Ese es succinato; te falta el grupo hidroxilo (–OH) en el carbono 2.' }
+    ],
+    explanation: 'El malato es el ácido 2-hidroxibutanodioico (HOOC–CH₂–CH(OH)–COOH).',
+    hints: ['Es un diácido de 4 carbonos con un grupo –OH unido a uno de los carbonos centrales.']
+  },
+  {
+    id: 'bioq-citrato',
+    category: 'bioquimica',
+    type: 'identify',
+    title: 'Ácido Cítrico (Citrato)',
+    prompt: 'Dibuja la estructura del ácido cítrico (ácido tricarboxílico de 6 carbonos).',
+    context: 'Primer producto del ciclo de Krebs al condensarse el oxaloacetato (4C) con Acetil-CoA (2C). Da nombre al ciclo de los ácidos tricarboxílicos.',
+    smiles: 'O=C(O)CC(O)(C(=O)O)CC(=O)O',
+    acceptedSmiles: ['O=C(O)CC(O)(C(=O)O)CC(=O)O', 'O=C([O-])CC(O)(C(=O)[O-])CC(=O)[O-]'],
+    commonMistakes: [
+      { smiles: 'O=C(O)CCC(=O)O', reason: 'El citrato tiene 6 carbonos, tres grupos –COOH y un grupo –OH en el carbono central.' }
+    ],
+    explanation: 'El citrato posee una cadena de 5 carbonos (pentano-1,5-dioico) con un –OH y un tercer –COOH en el C3 central.',
+    hints: ['Es un triácido simétrico: carbono central unido a –OH, –COOH y dos brazos –CH₂–COOH.']
+  },
+  {
+    id: 'bioq-gliceraldehido',
+    category: 'bioquimica',
+    type: 'identify',
+    title: 'Gliceraldehído',
+    prompt: 'Dibuja la aldotriosa más simple: el gliceraldehído.',
+    context: 'Monosacárido de 3 carbonos que sirve como referencia para la isomería D y L en todos los carbohidratos.',
+    smiles: 'O=CC(O)CO',
+    acceptedSmiles: ['O=CC(O)CO', 'O=C[C@H](O)CO', 'O=C[C@@H](O)CO'],
+    commonMistakes: [
+      { smiles: 'O=C(CO)CO', reason: 'Dibujaste la dihidroxiacetona (cetotriosa). El gliceraldehído tiene el carbonilo en C1 (aldehído).' }
+    ],
+    explanation: 'El gliceraldehído (HOCH₂–CH(OH)–CHO) es una aldotriosa con 1 carbono quiral (C2).',
+    hints: ['Cadena de 3 carbonos: aldehído en C1, –OH en C2 y –OH en C3.']
+  },
+  {
+    id: 'bioq-dihidroxiacetona',
+    category: 'bioquimica',
+    type: 'identify',
+    title: 'Dihidroxiacetona',
+    prompt: 'Dibuja la dihidroxiacetona (el único monosacárido sin carbonos quirales).',
+    context: 'Cetotriosa de 3 carbonos presente en la glucólisis (como fosfato). Al ser simétrica, no tiene actividad óptica ni serie D/L.',
+    smiles: 'O=C(CO)CO',
+    acceptedSmiles: ['O=C(CO)CO'],
+    commonMistakes: [
+      { smiles: 'O=CC(O)CO', reason: 'Dibujaste el gliceraldehído (aldosa). La dihidroxiacetona tiene la cetona en C2.' }
+    ],
+    explanation: 'La dihidroxiacetona (HOCH₂–CO–CH₂OH) es una cetotriosa simétrica sin centros quirales.',
+    hints: ['Cadena de 3 carbonos con una cetona (C=O) en el carbono central (C2) y un –OH en cada extremo.']
   }
 ];
 
