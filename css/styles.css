@@ -982,11 +982,14 @@ body {
   bottom: 20px;
   left: 50%;
   transform: translateX(-50%);
-  background-color: var(--primary);
-  color: white;
+  background-color: var(--accent-dark);
+  color: #ffffff;
   padding: 12px 24px;
   border-radius: 30px;
-  box-shadow: var(--shadow-lg);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  max-width: calc(100vw - 24px);
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   display: flex;
   align-items: center;
   gap: 16px;
@@ -1004,8 +1007,10 @@ body {
 }
 
 .update-banner button {
-  background-color: white;
-  color: var(--primary);
+  background-color: #ffffff;
+  color: var(--accent-dark);
+  white-space: nowrap;
+  min-height: 40px;
   border: none;
   border-radius: 20px;
   padding: 6px 16px;
@@ -1018,6 +1023,15 @@ body {
 .update-banner button:hover {
   transform: scale(1.05);
   box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+@media (max-width: 480px) {
+  .update-banner {
+    width: calc(100vw - 24px);
+    justify-content: space-between;
+    padding: 10px 14px;
+    gap: 10px;
+  }
 }
 
 @keyframes slideUpFade {

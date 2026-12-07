@@ -1,4 +1,4 @@
-const CACHE_NAME = 'organicca-cache-v25';
+const CACHE_NAME = 'organicca-cache-v26';
 const ASSETS = [
   './',
   './index.html',
@@ -44,7 +44,11 @@ self.addEventListener('fetch', event => {
       .then(response => {
         // Return cache or fetch from network
         return response || fetch(event.request).catch(() => {
-          // Si falla la red, intentar regresar offline
+          // Sin red: para navegaciones devolver la app cacheada en lugar de pantalla en blanco
+          if (event.request.mode === 'navigate') {
+            return caches.match('./index.html');
+          }
+          return Response.error();
         });
       })
   );

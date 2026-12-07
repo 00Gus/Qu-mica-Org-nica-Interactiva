@@ -636,6 +636,13 @@
               btn.onclick = () => {
                 banner.classList.add('hidden');
                 worker.postMessage({ action: 'SKIP_WAITING' });
+                // Respaldo (iOS standalone a veces no dispara controllerchange)
+                setTimeout(() => {
+                  if (!refreshing) {
+                    refreshing = true;
+                    window.location.reload();
+                  }
+                }, 2500);
               };
             }
           }
