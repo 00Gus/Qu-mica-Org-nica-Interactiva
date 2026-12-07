@@ -177,6 +177,53 @@ body {
   box-shadow: inset 0 0 0 1px rgba(14, 165, 233, 0.3);
 }
 
+/* Tabs en móvil: las 5 secciones siempre visibles (ícono arriba, etiqueta abajo) */
+@media (max-width: 640px) {
+  .view-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.25rem;
+    padding: 0.35rem 0.4rem 0.45rem;
+    overflow: visible;
+  }
+
+  .tab-btn {
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.45rem 0.15rem;
+    min-height: 54px;
+    min-width: 0;
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  .tab-label {
+    display: block;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tab-btn svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  .tab-btn.active {
+    box-shadow: inset 0 -2px 0 var(--accent), inset 0 0 0 1px rgba(14, 165, 233, 0.3);
+  }
+}
+
+@media (max-width: 340px) {
+  .tab-btn {
+    font-size: 0.6rem;
+  }
+}
+
 /* Views */
 .view {
   flex: 1;

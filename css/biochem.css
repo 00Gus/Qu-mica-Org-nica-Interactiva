@@ -505,24 +505,6 @@
 
 /* ─── Optimización Móvil y PWA Standalone ─── */
 @media (max-width: 640px) {
-  .view-tabs {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    justify-content: flex-start;
-    padding-inline: 0.5rem;
-  }
-
-  .view-tabs::-webkit-scrollbar {
-    display: none;
-  }
-
-  .view-tabs .tab-btn {
-    flex: 0 0 auto;
-    white-space: nowrap;
-    min-height: 44px;
-  }
-
   .view-biochem {
     padding: 0.85rem 0.65rem calc(2.5rem + env(safe-area-inset-bottom, 0px));
   }
