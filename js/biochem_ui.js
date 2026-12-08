@@ -10,9 +10,15 @@
 
   // Estado Ciclo de Krebs
   let krebsStepIndex = 0;
+  let krebsMetaboliteId = 'citrate';
   let krebsMode = 'explore'; // 'explore' | 'reconstruct'
   let krebsMultiplier = 1;
   let krebsChallenge = null;
+  let krebsCompareMode = false;
+  let krebsShowH = true;
+  let krebsAutoRotate = true;
+  let krebsViewer = null;
+  let krebsAtomInfo = null;
 
   // Estado CTE
   let etcDonor = 'nadh'; // 'nadh' | 'fadh2'
@@ -140,31 +146,76 @@
     };
   }
 
+  function mountKrebs3D() {
+    const canvas = $('krebs3dCanvas');
+    if (!canvas || typeof Mol3D === 'undefined' || typeof KREBS_3D === 'undefined') return;
+    if (krebsViewer) {
+      krebsViewer.destroy();
+      krebsViewer = null;
+    }
+    const meta = BIOCHEM_DATA.KREBS_METABOLITES.find(m => m.id === krebsMetaboliteId) || BIOCHEM_DATA.KREBS_METABOLITES[3];
+    const nextMeta = BIOCHEM_DATA.KREBS_METABOLITES.find(m => m.id === meta.next);
+
+    const buildMolObj = m => {
+      const geom = KREBS_3D[m.id];
+      if (!geom) return null;
+      return { atoms: geom.atoms, bonds: geom.bonds, label: `${m.name} (${m.carbons}C)` };
+    };
+
+    const list = krebsCompareMode && nextMeta ? [buildMolObj(meta), buildMolObj(nextMeta)] : [buildMolObj(meta)];
+    krebsViewer = new Mol3D.Mol3DViewer(canvas, {
+      state: {
+        rot: Mol3D.createViewState().rot,
+        zoom: 1,
+        showH: krebsShowH,
+        autoRotate: krebsAutoRotate
+      },
+      onAtomTap: info => {
+        krebsAtomInfo = info;
+        const readout = $('krebsAtomReadout');
+        if (readout) {
+          readout.innerHTML = info
+            ? `<strong>${info.name} (${info.element}):</strong> ${info.role}`
+            : 'Toca un átomo para identificar su grupo funcional, o arrastra para girar en 3D.';
+        }
+      }
+    });
+    krebsViewer.setMolecules(list, { resetView: false });
+  }
+
   function renderKrebs(stage) {
     const data = BIOCHEM_DATA.KREBS_CYCLE;
     const step = data.steps[krebsStepIndex];
     const mult = krebsMultiplier;
+    const meta = BIOCHEM_DATA.KREBS_METABOLITES.find(m => m.id === krebsMetaboliteId) || BIOCHEM_DATA.KREBS_METABOLITES[3];
+    const nextMeta = BIOCHEM_DATA.KREBS_METABOLITES.find(m => m.id === meta.next);
 
+    // Coordenadas basadas en el diagrama de referencia (Piruvato -> Acetil-CoA + Ciclo completo con cis-Aconitato)
     const nodes = [
-      { idx: 0, label: 'Oxaloacetato (4C)', x: 220, y: 40 },
-      { idx: 1, label: 'Citrato (6C)', x: 360, y: 95 },
-      { idx: 2, label: 'Isocitrato (6C)', x: 405, y: 205 },
-      { idx: 3, label: 'α-Cetoglutarato (5C)', x: 355, y: 315 },
-      { idx: 4, label: 'Succinil-CoA (4C)', x: 220, y: 365 },
-      { idx: 5, label: 'Succinato (4C)', x: 85, y: 315 },
-      { idx: 6, label: 'Fumarato (4C)', x: 35, y: 205 },
-      { idx: 7, label: 'L-Malato (4C)', x: 80, y: 95 }
+      { id: 'pyruvate', label: 'Piruvato', x: 175, y: 26, w: 94, fill: '#f1f5f9', stroke: '#475569', stepIdx: 0 },
+      { id: 'acetylcoa', label: 'Acetil-CoA', x: 175, y: 88, w: 102, fill: '#ffe4e6', stroke: '#e11d48', stepIdx: 0 },
+      { id: 'oaa', label: 'Oxalacetato', x: 155, y: 152, w: 106, fill: '#dbeafe', stroke: '#2563eb', stepIdx: 0 },
+      { id: 'citrate', label: 'Citrato', x: 295, y: 132, w: 86, fill: '#ffedd5', stroke: '#ea580c', stepIdx: 1 },
+      { id: 'cisaconitate', label: 'cis-Aconitato', x: 405, y: 178, w: 106, fill: '#ffedd5', stroke: '#ea580c', stepIdx: 1 },
+      { id: 'isocitrate', label: 'D-Isocitrato', x: 432, y: 242, w: 102, fill: '#ffedd5', stroke: '#ea580c', stepIdx: 2 },
+      { id: 'akg', label: 'α-Cetoglutarato', x: 412, y: 316, w: 120, fill: '#dcfce7', stroke: '#16a34a', stepIdx: 3 },
+      { id: 'succoa', label: 'Succinil-CoA', x: 350, y: 382, w: 108, fill: '#dbeafe', stroke: '#2563eb', stepIdx: 4 },
+      { id: 'succinate', label: 'Succinato', x: 225, y: 404, w: 94, fill: '#dbeafe', stroke: '#2563eb', stepIdx: 5 },
+      { id: 'fumarate', label: 'Fumarato', x: 106, y: 350, w: 92, fill: '#dbeafe', stroke: '#2563eb', stepIdx: 6 },
+      { id: 'malate', label: 'L-Malato', x: 88, y: 248, w: 88, fill: '#dbeafe', stroke: '#2563eb', stepIdx: 7 }
     ];
 
     const svgNodes = nodes
       .map(n => {
-        const isActive = n.idx === krebsStepIndex;
+        const isActive = n.id === krebsMetaboliteId;
+        const isNext = krebsCompareMode && nextMeta && n.id === nextMeta.id;
         return `
-          <g class="krebs-node ${isActive ? 'active' : ''}" data-step="${n.idx}">
-            <rect x="${n.x - 68}" y="${n.y - 18}" width="136" height="36" rx="18"
-                  fill="${isActive ? '#0ea5e9' : '#ffffff'}"
-                  stroke="${isActive ? '#0369a1' : '#94a3b8'}" stroke-width="1.8" />
-            <text x="${n.x}" y="${n.y + 4}" text-anchor="middle" font-size="11.5" font-weight="600"
+          <g class="krebs-node ${isActive ? 'active' : ''}" data-meta="${n.id}" data-step="${n.stepIdx}">
+            <rect x="${n.x - n.w / 2}" y="${n.y - 15}" width="${n.w}" height="30" rx="8"
+                  fill="${isActive ? '#0ea5e9' : isNext ? '#fef3c7' : n.fill}"
+                  stroke="${isActive ? '#0369a1' : isNext ? '#d97706' : n.stroke}"
+                  stroke-width="${isActive || isNext ? '2.6' : '1.6'}" />
+            <text x="${n.x}" y="${n.y + 4}" text-anchor="middle" font-size="11.5" font-weight="700"
                   fill="${isActive ? '#ffffff' : '#0f172a'}">${n.label}</text>
           </g>
         `;
@@ -229,10 +280,12 @@
       `;
     }
 
+    const transitionNote = BIOCHEM_DATA.KREBS_TRANSITIONS[meta.id] || '';
+
     stage.innerHTML = `
       <div class="biochem-card">
         <div class="biochem-card-header">
-          <h2>${data.title}</h2>
+          <h2>${data.title} · Modelo 3D Interactivo</h2>
           <div class="mode-pills">
             <button class="mode-pill ${krebsMode === 'explore' ? 'active' : ''}" id="btnKrebsExplore">Exploración</button>
             <button class="mode-pill ${krebsMode === 'reconstruct' ? 'active' : ''}" id="btnKrebsReconstruct">Reconstrucción</button>
@@ -240,24 +293,99 @@
         </div>
 
         <div class="biochem-precursor">
-          <strong>Movilización del Acetil-CoA:</strong> ${data.precursorNote}
+          <strong>Movilización y vía anaplerótica:</strong> ${data.precursorNote} Además, el piruvato puede reponer oxalacetato directamente mediante la <strong>piruvato carboxilasa</strong> (+ HCO₃⁻ + ATP).
         </div>
 
         <div class="biochem-grid-2">
-          <div class="svg-stage">
-            <svg viewBox="0 0 480 410" style="width:100%; height:auto; max-width:460px;" aria-label="Diagrama interactivo del Ciclo de Krebs">
-              <circle cx="220" cy="205" r="152" fill="none" stroke="#cbd5e1" stroke-width="3" stroke-dasharray="6 5" />
-              <text x="220" y="195" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Ciclo de Krebs</text>
-              <text x="220" y="214" text-anchor="middle" font-size="11" fill="#475569">Toca cualquier metabolito</text>
-              <text x="220" y="232" text-anchor="middle" font-size="10.5" fill="#0284c7" font-weight="600">Paso ${step.step}: ${step.enzyme}</text>
+          <div class="svg-stage" style="flex-direction:column; gap:0.5rem;">
+            <svg viewBox="0 0 510 440" style="width:100%; height:auto; max-width:500px;" aria-label="Diagrama interactivo del Ciclo de Krebs">
+              <defs>
+                <marker id="kArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+                </marker>
+              </defs>
+
+              <!-- Ruta principal del ciclo -->
+              <circle cx="255" cy="268" r="145" fill="none" stroke="#cbd5e1" stroke-width="2.5" stroke-dasharray="6 5" />
+
+              <!-- Piruvato -> Acetil-CoA -> Citrato -->
+              <line x1="175" y1="41" x2="175" y2="71" stroke="#334155" stroke-width="2" marker-end="url(#kArrow)"/>
+              <text x="232" y="60" font-size="9.5" font-weight="700" fill="#991b1b">Piruvato DH</text>
+              <text x="232" y="71" font-size="8.5" fill="#2563eb">NAD⁺ → NADH + CO₂</text>
+
+              <!-- Piruvato -> Oxalacetato (Piruvato carboxilasa) -->
+              <path d="M 128 26 L 62 26 L 62 152 L 99 152" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#kArrow)"/>
+              <text x="68" y="92" font-size="8.5" font-weight="700" fill="#991b1b">Piruvato</text>
+              <text x="68" y="102" font-size="8.5" font-weight="700" fill="#991b1b">carboxilasa</text>
+              <text x="68" y="113" font-size="8" fill="#b45309">HCO₃⁻ + ATP</text>
+
+              <!-- Acetil-CoA -> Citrato -->
+              <path d="M 205 103 Q 225 130 249 132" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#kArrow)"/>
+              <text x="220" y="158" text-anchor="middle" font-size="9" font-weight="700" fill="#991b1b">Citrato sintasa</text>
+
+              <!-- Centro del ciclo -->
+              <rect x="195" y="246" width="120" height="34" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+              <text x="255" y="267" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Ciclo de Krebs</text>
+              <text x="255" y="294" text-anchor="middle" font-size="9.5" fill="#475569">Toca un metabolito para verlo en 3D</text>
+
+              <!-- Etiquetas rápidas de cofactores alrededor del ciclo -->
+              <text x="366" y="153" font-size="8.5" font-weight="700" fill="#991b1b">Aconitasa (−H₂O)</text>
+              <text x="415" y="213" font-size="8.5" font-weight="700" fill="#991b1b">Aconitasa (+H₂O)</text>
+              <text x="365" y="280" font-size="8.5" font-weight="700" fill="#2563eb">NADH + CO₂</text>
+              <text x="345" y="352" font-size="8.5" font-weight="700" fill="#2563eb">NADH + CO₂</text>
+              <text x="288" y="426" font-size="8.5" font-weight="700" fill="#b45309">GTP + CoA-SH</text>
+              <text x="115" y="394" font-size="8.5" font-weight="700" fill="#047857">Q → QH₂ (FADH₂)</text>
+              <text x="34" y="302" font-size="8.5" font-weight="700" fill="#991b1b">Fumarasa (+H₂O)</text>
+              <text x="30" y="196" font-size="8.5" font-weight="700" fill="#2563eb">NADH, H⁺</text>
+
               ${svgNodes}
             </svg>
+
+            <!-- Leyenda / Clave CPK de colores -->
+            <div class="clave-3d-bar">
+              <span><i class="dot-el" style="background:#4a4a4f;"></i> C Carbono</span>
+              <span><i class="dot-el" style="background:#d62828;"></i> O Oxígeno</span>
+              <span><i class="dot-el" style="background:#dfe9f3; border:1px solid #94a3b8;"></i> H Hidrógeno</span>
+              <span><i class="dot-el" style="background:#c9c21c;"></i> S Azufre</span>
+              <span><i class="dot-el" style="background:#fde2c4; border:1px solid #8a4b1f;"></i> CoA</span>
+            </div>
           </div>
 
+          <!-- Panel derecho: Visor 3D interactivo + Detalle del paso -->
           <div>
-            ${rightPanelHtml}
+            <div class="mol3d-panel">
+              <div class="mol3d-header">
+                <div>
+                  <h3 style="margin:0; font-size:1.05rem;">${meta.name} <span class="badge badge-category">${meta.formula}</span></h3>
+                  <p style="font-size:0.8rem; color:var(--text-secondary); margin-top:0.15rem;">Arrastra para girar 3D · Pellizca o rueda para zoom · Doble toque centra</p>
+                </div>
+                <div class="mol3d-controls">
+                  <button class="btn-secondary btn-sm ${krebsShowH ? 'active-pill' : ''}" id="btn3dH">${krebsShowH ? 'Ocultar H' : 'Mostrar H'}</button>
+                  <button class="btn-secondary btn-sm ${krebsAutoRotate ? 'active-pill' : ''}" id="btn3dAuto">${krebsAutoRotate ? '⏸ Girar' : '▶ Girar'}</button>
+                  <button class="btn-secondary btn-sm ${krebsCompareMode ? 'active-pill' : ''}" id="btn3dCompare">⇄ Comparar</button>
+                  <button class="btn-secondary btn-sm" id="btn3dReset">⟲ Centrar</button>
+                </div>
+              </div>
+
+              <div class="mol3d-canvas-wrap">
+                <canvas id="krebs3dCanvas" tabindex="0" aria-label="Modelo molecular 3D interactivo de ${meta.name}"></canvas>
+              </div>
+
+              <div class="mol3d-readout" id="krebsAtomReadout">
+                ${
+                  krebsCompareMode && nextMeta
+                    ? `<strong>Transformación (${meta.name} → ${nextMeta.name}):</strong> ${transitionNote}`
+                    : `<strong>${meta.name}:</strong> ${meta.note}`
+                }
+              </div>
+            </div>
+
+            <div style="margin-top:0.85rem;">
+              ${rightPanelHtml}
+            </div>
+
             <div class="step-detail-box" style="margin-top:0.85rem;">
-              <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
                 <strong style="font-size:0.86rem;">Rendimiento del Ciclo</strong>
                 <div class="mode-pills">
                   <button class="mode-pill ${mult === 1 ? 'active' : ''}" id="mult1">1 Acetil-CoA</button>
@@ -276,12 +404,39 @@
       </div>
     `;
 
+    mountKrebs3D();
+
     stage.querySelectorAll('.krebs-node').forEach(node => {
       node.addEventListener('click', () => {
+        krebsMetaboliteId = node.dataset.meta;
         krebsStepIndex = parseInt(node.dataset.step, 10);
         krebsChallenge = null;
+        krebsAtomInfo = null;
         renderKrebs(stage);
       });
+    });
+
+    $('btn3dH').addEventListener('click', () => {
+      krebsShowH = !krebsShowH;
+      if (krebsViewer) krebsViewer.setShowH(krebsShowH);
+      $('btn3dH').textContent = krebsShowH ? 'Ocultar H' : 'Mostrar H';
+      $('btn3dH').classList.toggle('active-pill', krebsShowH);
+    });
+
+    $('btn3dAuto').addEventListener('click', () => {
+      krebsAutoRotate = !krebsAutoRotate;
+      if (krebsViewer) krebsViewer.setAutoRotate(krebsAutoRotate);
+      $('btn3dAuto').textContent = krebsAutoRotate ? '⏸ Girar' : '▶ Girar';
+      $('btn3dAuto').classList.toggle('active-pill', krebsAutoRotate);
+    });
+
+    $('btn3dCompare').addEventListener('click', () => {
+      krebsCompareMode = !krebsCompareMode;
+      renderKrebs(stage);
+    });
+
+    $('btn3dReset').addEventListener('click', () => {
+      if (krebsViewer) krebsViewer.resetView();
     });
 
     $('btnKrebsExplore').addEventListener('click', () => {
@@ -303,17 +458,20 @@
       renderKrebs(stage);
     });
 
+    const stepToMeta = ['oaa', 'citrate', 'isocitrate', 'akg', 'succoa', 'succinate', 'fumarate', 'malate'];
     const prevBtn = $('krebsPrev');
     const nextBtn = $('krebsNext');
     if (prevBtn) {
       prevBtn.addEventListener('click', () => {
         krebsStepIndex = (krebsStepIndex + 7) % 8;
+        krebsMetaboliteId = stepToMeta[krebsStepIndex];
         renderKrebs(stage);
       });
     }
     if (nextBtn) {
       nextBtn.addEventListener('click', () => {
         krebsStepIndex = (krebsStepIndex + 1) % 8;
+        krebsMetaboliteId = stepToMeta[krebsStepIndex];
         renderKrebs(stage);
       });
     }
@@ -332,6 +490,7 @@
     if (nextChalBtn) {
       nextChalBtn.addEventListener('click', () => {
         krebsStepIndex = (krebsStepIndex + 1) % 8;
+        krebsMetaboliteId = stepToMeta[krebsStepIndex];
         krebsChallenge = buildKrebsChallenge();
         renderKrebs(stage);
       });

@@ -109,6 +109,97 @@
     ]
   };
 
+  /**
+   * Metabolitos del ciclo (modelo 3D). Se muestran en forma ácida (protonada) como en el diagrama de referencia.
+   * En los tioésteres, "[13CH3]" es un marcador que el visor 3D dibuja como el bloque "CoA".
+   * stepIndex: índice en KREBS_CYCLE.steps de la reacción donde el metabolito es sustrato.
+   */
+  const KREBS_METABOLITES = [
+    {
+      id: 'pyruvate', name: 'Piruvato', carbons: 3, smiles: 'CC(=O)C(=O)O', formula: 'C₃H₄O₃',
+      stepIndex: 0, next: 'acetylcoa',
+      note: 'α-Cetoácido de 3C, producto final de la glucólisis. Entra a la mitocondria y la piruvato deshidrogenasa lo convierte en Acetil-CoA liberando CO₂.'
+    },
+    {
+      id: 'acetylcoa', name: 'Acetil-CoA', carbons: 2, smiles: 'CC(=O)S[13CH3]', formula: 'CH₃CO–S–CoA',
+      stepIndex: 0, next: 'citrate',
+      note: 'Grupo acetilo (2C) unido a la Coenzima A por un enlace tioéster de alta energía. Aporta los 2 carbonos que se oxidan en cada vuelta.'
+    },
+    {
+      id: 'oaa', name: 'Oxalacetato', carbons: 4, smiles: 'O=C(O)CC(=O)C(=O)O', formula: 'C₄H₄O₅',
+      stepIndex: 0, next: 'citrate',
+      note: 'Aceptor de 4C del grupo acetilo. Se regenera al final de cada vuelta; también se repone desde piruvato por la piruvato carboxilasa (reacción anaplerótica).'
+    },
+    {
+      id: 'citrate', name: 'Citrato', carbons: 6, smiles: 'OC(=O)CC(O)(C(=O)O)CC(=O)O', formula: 'C₆H₈O₇',
+      stepIndex: 1, next: 'cisaconitate',
+      note: 'Ácido tricarboxílico de 6C (da nombre al ciclo). Es aquiral, pero la aconitasa distingue sus dos brazos –CH₂–COOH (molécula proquiral).'
+    },
+    {
+      id: 'cisaconitate', name: 'cis-Aconitato', carbons: 6, smiles: 'OC(=O)C/C(C(=O)O)=C/C(=O)O', formula: 'C₆H₆O₆',
+      stepIndex: 1, next: 'isocitrate',
+      note: 'Intermediario unido a la aconitasa: se forma al perder H₂O el citrato y se rehidrata para dar isocitrato. Observa el doble enlace C=C en configuración cis (Z).'
+    },
+    {
+      id: 'isocitrate', name: 'D-Isocitrato', carbons: 6, smiles: 'OC(=O)[C@H](O)[C@H](CC(=O)O)C(=O)O', formula: 'C₆H₈O₇',
+      stepIndex: 2, next: 'akg',
+      note: 'Isómero del citrato con el –OH movido a un carbono secundario (2R,3S). Ese –OH ahora puede oxidarse: primera descarboxilación oxidativa del ciclo.'
+    },
+    {
+      id: 'akg', name: 'α-Cetoglutarato', carbons: 5, smiles: 'OC(=O)CCC(=O)C(=O)O', formula: 'C₅H₆O₅',
+      stepIndex: 3, next: 'succoa',
+      note: 'α-Cetoácido de 5C. Encrucijada metabólica: se interconvierte con el glutamato (transaminación). Sufre la segunda descarboxilación oxidativa.'
+    },
+    {
+      id: 'succoa', name: 'Succinil-CoA', carbons: 4, smiles: 'OC(=O)CCC(=O)S[13CH3]', formula: 'HOOC–CH₂CH₂–CO–S–CoA',
+      stepIndex: 4, next: 'succinate',
+      note: 'Tioéster de alta energía de 4C. Su ruptura impulsa la única fosforilación a nivel de sustrato del ciclo (GTP).'
+    },
+    {
+      id: 'succinate', name: 'Succinato', carbons: 4, smiles: 'OC(=O)CCC(=O)O', formula: 'C₄H₆O₄',
+      stepIndex: 5, next: 'fumarate',
+      note: 'Diácido saturado y simétrico de 4C. Lo oxida la succinato deshidrogenasa (Complejo II), única enzima del ciclo en la membrana interna.'
+    },
+    {
+      id: 'fumarate', name: 'Fumarato', carbons: 4, smiles: 'OC(=O)/C=C/C(=O)O', formula: 'C₄H₄O₄',
+      stepIndex: 6, next: 'malate',
+      note: 'Isómero trans (E) del ácido butenodioico: los dos –COOH quedan en lados opuestos del doble enlace. Gíralo para comprobar que es plano.'
+    },
+    {
+      id: 'malate', name: 'L-Malato', carbons: 4, smiles: 'OC(=O)C[C@H](O)C(=O)O', formula: 'C₄H₆O₅',
+      stepIndex: 7, next: 'oaa',
+      note: 'Configuración (S). La fumarasa añade H₂O de forma estereoespecífica y solo produce el enantiómero L. Su oxidación genera el tercer NADH.'
+    }
+  ];
+
+  /** Flechas del diagrama (igual que el esquema de referencia). kind colorea los cofactores. */
+  const KREBS_ARCS = [
+    { from: 'oaa', to: 'citrate', stepIndex: 0, enzyme: ['Citrato sintasa'], cofactor: '+ Acetil-CoA + H₂O → CoA-SH', kind: 'water' },
+    { from: 'citrate', to: 'cisaconitate', stepIndex: 1, enzyme: ['Aconitasa'], cofactor: '− H₂O', kind: 'water' },
+    { from: 'cisaconitate', to: 'isocitrate', stepIndex: 1, enzyme: ['Aconitasa'], cofactor: '+ H₂O', kind: 'water' },
+    { from: 'isocitrate', to: 'akg', stepIndex: 2, enzyme: ['Isocitrato', 'deshidrogenasa'], cofactor: 'NAD⁺ → NADH + CO₂', kind: 'nadh' },
+    { from: 'akg', to: 'succoa', stepIndex: 3, enzyme: ['α-Cetoglutarato', 'deshidrogenasa'], cofactor: 'NAD⁺ + CoA → NADH + CO₂', kind: 'nadh' },
+    { from: 'succoa', to: 'succinate', stepIndex: 4, enzyme: ['Succinil-CoA', 'sintetasa'], cofactor: 'GDP + Pᵢ → GTP + CoA', kind: 'gtp' },
+    { from: 'succinate', to: 'fumarate', stepIndex: 5, enzyme: ['Succinato', 'deshidrogenasa'], cofactor: 'FAD → FADH₂ (Q → QH₂)', kind: 'fadh' },
+    { from: 'fumarate', to: 'malate', stepIndex: 6, enzyme: ['Fumarasa'], cofactor: '+ H₂O', kind: 'water' },
+    { from: 'malate', to: 'oaa', stepIndex: 7, enzyme: ['Malato', 'deshidrogenasa'], cofactor: 'NAD⁺ → NADH', kind: 'nadh' }
+  ];
+
+  /** Qué cambia entre un metabolito y el siguiente (modo comparar del visor 3D). */
+  const KREBS_TRANSITIONS = {
+    pyruvate: 'Piruvato deshidrogenasa: pierde CO₂ (−1C), se oxida (NAD⁺ → NADH) y el acetilo se une a la CoA.',
+    acetylcoa: 'Citrato sintasa: el acetilo (2C) se condensa con oxalacetato (4C) y se libera CoA-SH → citrato (6C).',
+    oaa: 'Citrato sintasa: recibe el acetilo del Acetil-CoA → citrato (6C).',
+    citrate: 'Aconitasa: sale H₂O y se forma el doble enlace C=C (cis).',
+    cisaconitate: 'Aconitasa: entra H₂O del otro lado; el –OH queda en un carbono secundario.',
+    isocitrate: 'Isocitrato DH: el –OH se oxida a C=O (NADH) y se pierde un –COOH como CO₂ (6C → 5C).',
+    akg: 'α-KG DH: se pierde otro CO₂ (5C → 4C), se forma NADH y el carbonilo queda unido a CoA (tioéster).',
+    succoa: 'Succinil-CoA sintetasa: se rompe el tioéster; su energía forma GTP y queda un –COOH libre.',
+    succinate: 'Succinato DH: se quitan 2 H del –CH₂–CH₂– (FAD → FADH₂) → doble enlace trans.',
+    fumarate: 'Fumarasa: se añade H₂O al doble enlace → –OH en un solo lado (L-malato).',
+    malate: 'Malato DH: el –OH se oxida a C=O (NAD⁺ → NADH) y se regenera el oxalacetato.'
+  };
+
   const ETC_DATA = {
     complexes: [
       {
@@ -905,6 +996,9 @@
 
   const api = {
     KREBS_CYCLE,
+    KREBS_METABOLITES,
+    KREBS_ARCS,
+    KREBS_TRANSITIONS,
     ETC_DATA,
     CARBS_DATA,
     CONFUSABLE_PAIRS,

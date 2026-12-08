@@ -1,4 +1,4 @@
-const CACHE_NAME = 'organicca-cache-v27';
+const CACHE_NAME = 'organicca-cache-v28';
 const ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,8 @@ const ASSETS = [
   './js/openchemlib.bundle.js',
   './js/learning_engine.js',
   './js/biochem_data.js',
+  './js/krebs_3d_data.js',
+  './js/mol3d_viewer.js',
   './js/biochem_ui.js',
   './js/problems.js',
   './js/theory.js',
