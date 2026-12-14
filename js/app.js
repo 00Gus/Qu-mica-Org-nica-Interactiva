@@ -112,13 +112,13 @@
 
   function renderTheory() {
     if (typeof THEORY_DATA === 'undefined') return;
-    
+
     const navContainer = $('theoryNav');
     const contentContainer = $('theoryContent');
-    
+
     navContainer.innerHTML = '';
     contentContainer.innerHTML = '';
-    
+
     THEORY_DATA.forEach((section, index) => {
       const link = document.createElement('a');
       link.href = `#theory-${section.id}`;
@@ -129,18 +129,18 @@
         e.target.classList.add('active');
       });
       navContainer.appendChild(link);
-      
+
       const secDiv = document.createElement('div');
       secDiv.className = `theory-section theme-${section.theme}`;
       secDiv.id = `theory-${section.id}`;
-      
+
       let html = `<h2>${section.title}</h2>${section.content}`;
-      
+
       if (section.compounds && section.compounds.length > 0) {
         html += `<div class="theory-grid">`;
         section.compounds.forEach((comp, idx) => {
           let tagsHtml = comp.tags ? comp.tags.map(t => `<span class="theory-badge">${t}</span>`).join('') : '';
-          
+
           html += `
             <div class="theory-card-premium">
               <div class="theory-card-header">
@@ -156,10 +156,10 @@
         });
         html += `</div>`;
       }
-      
+
       secDiv.innerHTML = html;
       contentContainer.appendChild(secDiv);
-      
+
       // Post-render SVG con OpenChemLib
       if (section.compounds && typeof OCL !== 'undefined') {
         section.compounds.forEach((comp, idx) => {
@@ -186,17 +186,17 @@
       alert("Problema no encontrado.");
       return;
     }
-    
+
     const problem = PROBLEMS[globalIdx];
-    
+
     currentCategory = problem.category;
     currentTypeFilter = 'all';
     $('typeFilter').value = 'all';
-    
+
     filterProblems();
-    
+
     currentIndex = filteredProblems.findIndex(p => p.id === id);
-    
+
     renderCategories();
     renderProblem();
     switchView('practice');
@@ -235,7 +235,7 @@
         const svgStr = mol.toSVG(130, 130, "reactant-svg", { autoCrop: true, suppressChiralText: true });
         const reagentTop = problem.reagents.top || '';
         const reagentBottom = problem.reagents.bottom || '';
-        
+
         const graphicHtml = `
           <div class="reaction-graphic-container">
             <div class="reaction-reactant">${svgStr}</div>
@@ -287,7 +287,7 @@
 
   function switchView(view) {
     // Ocultar todas las vistas
-    ['viewPractice', 'viewCatalog', 'viewTheory', 'viewQuiz', 'viewBiochem'].forEach(v => {
+    ['viewPractice', 'viewCatalog', 'viewTheory', 'viewQuiz', 'viewBiochem', 'viewBacterio'].forEach(v => {
       const el = $(v);
       if (el) {
         el.classList.remove('active');
@@ -295,7 +295,7 @@
       }
     });
     // Limpiar tabs
-    ['tabPractice', 'tabCatalog', 'tabTheory', 'tabQuiz', 'tabBiochem'].forEach(t => {
+    ['tabPractice', 'tabCatalog', 'tabTheory', 'tabQuiz', 'tabBiochem', 'tabBacterio'].forEach(t => {
       const el = $(t);
       if (el) {
         el.classList.remove('active');
@@ -333,6 +333,14 @@
       $('tabBiochem').setAttribute('aria-selected', 'true');
       if (window.BiochemUI) {
         window.BiochemUI.init();
+      }
+    } else if (view === 'bacterio') {
+      $('viewBacterio').classList.add('active');
+      $('viewBacterio').hidden = false;
+      $('tabBacterio').classList.add('active');
+      $('tabBacterio').setAttribute('aria-selected', 'true');
+      if (window.BacterioUI) {
+        window.BacterioUI.init();
       }
     }
   }
@@ -462,7 +470,7 @@
   function showAnswer() {
     const problem = getCurrentProblem();
     if (!problem || !jsmeApplet) return;
-    
+
     try {
       if (typeof jsmeApplet.readGenericMolecularInput === 'function') {
         jsmeApplet.readGenericMolecularInput(problem.smiles);
@@ -472,7 +480,7 @@
     } catch (e) {
       console.warn("Error cargando SMILES", e);
     }
-    
+
     showFeedback({
       correct: false,
       revealed: true,
@@ -482,7 +490,7 @@
       explanation: problem.explanation,
       issues: []
     }, problem, getProblemAttempts(problem.id));
-    
+
     $('nextAfterFeedback').hidden = false;
     $('showAnswer').hidden = true;
   }
@@ -576,6 +584,9 @@
     if ($('tabBiochem')) {
       $('tabBiochem').addEventListener('click', () => switchView('biochem'));
     }
+    if ($('tabBacterio')) {
+      $('tabBacterio').addEventListener('click', () => switchView('bacterio'));
+    }
     $('openSidebar').addEventListener('click', openSidebar);
     $('closeSidebar').addEventListener('click', closeSidebar);
     $('sidebarOverlay').addEventListener('click', closeSidebar);
@@ -611,12 +622,12 @@
     renderProblem();
     updateStats();
     bindEvents();
-    
+
     // Registrar Service Worker para PWA y manejar actualizaciones (Caché iOS)
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         let refreshing = false;
-        
+
         // Cuando el nuevo SW toma control, recarga la página automáticamente
         navigator.serviceWorker.addEventListener('controllerchange', () => {
           if (!refreshing) {
@@ -627,7 +638,7 @@
 
         navigator.serviceWorker.register('./sw.js').then(reg => {
           console.log('ServiceWorker registrado:', reg.scope);
-          
+
           function showUpdateBanner(worker) {
             const banner = document.getElementById('updateBanner');
             const btn = document.getElementById('updateBtn');

@@ -9,8 +9,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=28">
-  <link rel="stylesheet" href="css/biochem.css?v=28">
+  <link rel="stylesheet" href="css/styles.css?v=29">
+  <link rel="stylesheet" href="css/biochem.css?v=29">
+  <link rel="stylesheet" href="css/bacterio.css?v=29">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="assets/icon.svg">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -64,6 +65,10 @@
       <button class="tab-btn" role="tab" aria-selected="false" data-view="biochem" id="tabBiochem">
         <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg>
         <span class="tab-label">Bioquímica</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-view="bacterio" id="tabBacterio">
+        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7 2a1 1 0 00-.707 1.707L7 4.414v3.758a1 1 0 01-.293.707l-4 4C.817 14.769 2.156 18 4.828 18h10.343c2.673 0 4.012-3.231 2.122-5.121l-4-4A1 1 0 0113 8.172V4.414l.707-.707A1 1 0 0013 2H7zm2 6.172V4h2v4.172a3 3 0 00.879 2.12l1.027 1.028a4 4 0 00-2.171.102l-.47.156a4 4 0 01-2.53 0l-.563-.187a1.993 1.993 0 00-.114-.035l1.063-1.063A3 3 0 009 8.172z" clip-rule="evenodd"/></svg>
+        <span class="tab-label">Bacterio</span>
       </button>
     </nav>
 
@@ -220,6 +225,11 @@
       <div id="biochemRoot"></div>
     </main>
 
+    <!-- VISTA: BACTERIOLOGÍA -->
+    <main class="view view-bacterio" id="viewBacterio" hidden>
+      <div id="bacterioRoot"></div>
+    </main>
+
     <footer class="app-footer">
       <p>Química Orgánica Interactiva · Estudio de Química Orgánica · <a href="https://github.com" target="_blank" rel="noopener">GitHub Pages</a></p>
     </footer>
@@ -239,12 +249,14 @@
   <script src="js/krebs_3d_data.js?v=28"></script>
   <script src="js/mol3d_viewer.js?v=28"></script>
   <script src="js/biochem_ui.js?v=28"></script>
+  <script src="js/bacterio_data.js?v=29"></script>
+  <script src="js/bacterio_ui.js?v=29"></script>
   <script src="js/problems.js?v=23"></script>
   <script src="js/theory.js?v=11"></script>
   <script src="js/validator.js?v=9"></script>
   <script src="js/quiz_data.js?v=23"></script>
   <script src="js/quiz.js?v=9"></script>
-  <script src="js/app.js?v=26"></script>
+  <script src="js/app.js?v=29"></script>
   <!-- JSME debe cargarse DESPUÉS de app.js (define jsmeOnLoad) -->
   <script type="text/javascript" src="https://jsme-editor.github.io/dist/jsme/jsme.nocache.js"></script>
 </body>

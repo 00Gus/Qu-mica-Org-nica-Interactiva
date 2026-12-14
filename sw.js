@@ -1,15 +1,18 @@
-const CACHE_NAME = 'organicca-cache-v28';
+const CACHE_NAME = 'organicca-cache-v29';
 const ASSETS = [
   './',
   './index.html',
   './css/styles.css',
   './css/biochem.css',
+  './css/bacterio.css',
   './js/openchemlib.bundle.js',
   './js/learning_engine.js',
   './js/biochem_data.js',
   './js/krebs_3d_data.js',
   './js/mol3d_viewer.js',
   './js/biochem_ui.js',
+  './js/bacterio_data.js',
+  './js/bacterio_ui.js',
   './js/problems.js',
   './js/theory.js',
   './js/validator.js',
